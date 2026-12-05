@@ -1,15 +1,15 @@
-﻿@model IEnumerable<Plan>
+﻿@model IEnumerable<PlanViewModel>
 @{
 	ViewData["Title"] = "Plans Page";
 }
 <!-- ==================== PAGE CONTENT: /Plan/Index ==================== -->
-@if (TempData["ErrorMessage"]is not null)
+@if (TempData["ErrorMessage"] is not null || TempData["SuccessMessage"] is not null)
 {
 	<div class="toasts" role="status" aria-live="polite">
-		@if (TempData["SussessMessage"]is not null)
+		@if (TempData["SuccessMessage"] is not null)
 		{
 			// if SuccessMessage is not null
-			<div class="toast-r"><i class="bi bi-check-circle-fill"></i><span>@TempData["SussessMessage"]</span><button type="button" aria-label="Close">&times;</button></div>
+			<div class="toast-r"><i class="bi bi-check-circle-fill"></i><span>@TempData["SuccessMessage"]</span><button type="button" aria-label="Close">&times;</button></div>
 		}
 		@if (TempData["ErrorMessage"] is not null)
 		{

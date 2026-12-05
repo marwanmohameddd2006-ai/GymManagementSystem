@@ -1,24 +1,29 @@
-﻿using GymManagementSystem.Repositories;
+﻿using GymManagementSystem.Entities;
+using GymManagementSystem.Repositories;
 using GymManagementSystem.Repositories_Contract;
+using GymManagementSystem.Services_Contract;
+using GymManagementSystem.ViewModels.PlanViewModel;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagementSystem.Controllers
 {
     public class PlanController : Controller
     {
+
         #region DI
-        //Instead of creating Object of Repository,
-        //we are asking for the object of IRepository interface. This is called Dependency Injection.
-        private readonly IPlanRepository _planRepository;
-        private readonly IMembershipRepository _membershipRepository;
-        public PlanController(IPlanRepository planRepository, IMembershipRepository membershipRepository)
-        { _planRepository = planRepository; _membershipRepository = membershipRepository; }
+        private IPlanService _planService;
+        public PlanController(IPlanService planService)
+        {
+            _planService = planService;
+        }
+
         #endregion
 
         #region IndexAction
         public async Task<IActionResult> Index(CancellationToken ct)
         {
-            var plans = await _planRepository.GetAllPlansAsync();
+          var plans = await _planService.GetAllPlansAsync(ct);
+
             return View(plans);
         }
         #endregion
@@ -28,21 +33,69 @@ namespace GymManagementSystem.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct)
         {
-            var plan = await _planRepository.GetPlanByIdAsync(id, ct);
+            var planToUpdate = await _planService.GetPlanByIdToUpdateAsync(id, ct);
 
-            if (plan is null || !plan.IsActive) 
-            { TempData["ErrorMessage"] = "Plan Can Not Be Edited Because It Is Not Active OR Not Available"; return RedirectToAction(nameof(Index));  }
+            if(planToUpdate is null)
+            {
+                TempData["ErrorMessage"] = "Plan Not Found or Plan has Active Memberships";
+                return RedirectToAction(nameof(Index));
+            }                       
 
-            var hasActiveMembership = await _membershipRepository
-                                     .AnyAsync(m => m.PlanId == id && m.EndDate > DateTime.Now, ct);
 
-            if (hasActiveMembership) 
-            { TempData["ErrorMessage"] = "Plan Can Not Be Edited Because It Has Active Memberships"; return RedirectToAction(nameof(Index));  }
-
-            return View(plan);
+            return View(planToUpdate);
         }
         #endregion
 
+        #region EditPostAction
+        //Action Filter to Prevent CSRF Attack =>  Spcific code run before Spcific Action Method
+        //For Post Request Only, Because Get Request is not change the state of the application
+        [ValidateAntiForgeryToken] 
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id, UpdatePlanViewModel UpdatedPlan, CancellationToken ct)
+        {
+            if(!ModelState.IsValid)
+            { return View(UpdatedPlan); }
+
+            var result = await _planService.UpdatePlanAsync(id, UpdatedPlan, ct);
+
+            if (result)
+            {
+                TempData["SuccessMessage"] = "Plan Updated Successfully";
+                return RedirectToAction(nameof(Index));
+            }
+            else
+            {
+                #region ModelState.[General]
+                //This is for ModelState Error Message for EX:DataBase Exception
+                //ModelState.AddModelError("", "Plan Update Failed");
+
+                //Handel in View By Using ValidationSummary Tag Helper => <div asp-validation-summary="ModelOnly"></div>
+                //this validation summary take model state has (empty key) and display the error message in view 
+                #endregion
+
+                TempData["ErrorMessage"] = "Plan Update Failed";
+                return View(UpdatedPlan);
+            }
+        }
+        #endregion
+
+
+        [ValidateAntiForgeryToken]
+        [HttpPost]
+        public async Task<IActionResult> ToggleStatus(int id, CancellationToken ct)
+         //Soft Delete => Change the Status of the Entity [IsActive] to False No Delete from Database
+        {
+
+            var result = await _planService.ToggleActvationAsync(id, ct);
+
+            if (result)
+                TempData["SuccessMessage"] = "Plan Status Updated Successfully";
+            else
+                TempData["ErrorMessage"] = "Plan Status Update Failed";
+
+            return RedirectToAction(nameof(Index));
+
+        }
 
         #region Temp Data Nots
         //Transfer Extra Infromation from Controller to View

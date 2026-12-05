@@ -1,6 +1,9 @@
 using GymManagementSystem.Contexts;
 using GymManagementSystem.Repositories;
 using GymManagementSystem.Repositories_Contract;
+using GymManagementSystem.Services;
+using GymManagementSystem.Services_Contract;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymManagementSystem
@@ -12,6 +15,10 @@ namespace GymManagementSystem
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+           // //Another way to add ValidateAntiForgeryToken
+           // builder
+           //.Services
+           //.AddControllersWithViews(options =>{options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());});
             builder.Services.AddControllersWithViews();
             //Dependency Injection. Whenever IPlanRepository is requested, an instance of PlanRepository will be provided.
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
@@ -21,7 +28,7 @@ namespace GymManagementSystem
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
            
-
+            builder.Services.AddScoped<IPlanService, PlanService>();
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
