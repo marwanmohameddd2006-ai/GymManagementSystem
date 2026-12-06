@@ -1,4 +1,5 @@
 using GymManagementSystem.Contexts;
+using GymManagementSystem.Profiles;
 using GymManagementSystem.Repositories;
 using GymManagementSystem.Repositories_Contract;
 using GymManagementSystem.Services;
@@ -29,6 +30,16 @@ namespace GymManagementSystem
             });
            
             builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
+            //Lifetime of AddAutoMapper: Transient
+            builder.Services.AddAutoMapper(m=>m.AddProfile(new MappingProfile()));
+            //Another way to add AutoMapper:
+                 //builder.Services.AddAutoMapper(m=>m.AddProfiles([new MappingProfile(),,]));
+                 //builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
+
+
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

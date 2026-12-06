@@ -10,7 +10,7 @@ namespace GymManagementSystem.Controllers
     public class PlanController : Controller
     {
 
-        #region DI
+        #region Dependency Injection
         private IPlanService _planService;
         public PlanController(IPlanService planService)
         {

@@ -52,3 +52,11 @@
         <button type="submit" class="btn-r btn-primary-r"><i class="bi bi-check2"></i> Save plan</button>
     </div>
 </form>
+
+@section ValidationScripts {<partial name="_ValidationScriptsPartial" />}
+
+@*
+    Can skiiped by => 01: $(from).validate().settings.ignore="*"
+                      02: document.querySelector("form").submit()
+*@
+
