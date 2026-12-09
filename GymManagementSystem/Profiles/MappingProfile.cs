@@ -46,6 +46,24 @@ namespace GymManagementSystem.Profiles
             //ForMember:IMappingExpression
 
             #endregion
+
+            #region Create Member
+            CreateMap<MemberCreateViewModel, Member>()
+                   .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
+                   {
+                       BuildingNumber = src.BuildingNumber,
+                       Street = src.Street,
+                       City = src.City
+                   }));
+            #endregion
+
+
+            CreateMap<Member,EditMemberViewModel>()
+                .ForMember(dest => dest.BuildingNumber, opt => opt.MapFrom(src => src.Address.BuildingNumber))
+                .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street))
+                .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City));
+
+
         }
     }
 }

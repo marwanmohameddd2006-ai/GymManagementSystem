@@ -1,4 +1,5 @@
 ﻿using GymManagementSystem.Services_Contract;
+using GymManagementSystem.ViewModels.MemberViewModel;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagementSystem.Controllers
@@ -32,7 +33,43 @@ namespace GymManagementSystem.Controllers
             return View(memberDetails); 
         }
 
+
+        [HttpGet]
+        public IActionResult Create()=> View();
+
+        public async Task<IActionResult> Create(MemberCreateViewModel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var result = await _memberService.CreateMemberAsync(model, ct);
+
+            if (!result)
+            {
+               ModelState.AddModelError(string.Empty, $"Failed to create member ");
+                return View(model);
+            }
+            TempData["SuccessMessage"] = $"Success Create Member";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit([FromRoute] int id, CancellationToken ct)
+        {
+            var memberToEdit = await _memberService.GetMemberToEdit(id,ct);
+            if (memberToEdit is null)
+            {
+                TempData["ErrorMessage"] = $"Member not found.";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(memberToEdit);
+        }
+
+
+
+
+
     }
-   
-    
+
+
 }

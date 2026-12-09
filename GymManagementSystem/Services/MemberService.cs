@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using AutoMapper.Execution;
+using GymManagementSystem.Entities;
 using GymManagementSystem.Repositories_Contract;
 using GymManagementSystem.Services_Contract;
 using GymManagementSystem.ViewModels.MemberViewModel;
+using Member = GymManagementSystem.Entities.Member;
 
 namespace GymManagementSystem.Services
 {
@@ -12,7 +14,8 @@ namespace GymManagementSystem.Services
         private readonly IMemberRepository _memberRepository;
         private readonly IMapper _mapper;
         public MemberService(IMemberRepository memberRepository, IMapper mapper) 
-        { _memberRepository = memberRepository; _mapper = mapper;} 
+        { _memberRepository = memberRepository; _mapper = mapper;}
+
         #endregion
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
@@ -62,6 +65,32 @@ namespace GymManagementSystem.Services
             return _mapper.Map<MemberDetailsViewModel>(member);
 
 
+        }
+        public async Task<bool> CreateMemberAsync(MemberCreateViewModel model, CancellationToken ct = default)
+        {
+            var isOldEnough = model.DateOfBirth<=DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-18);
+
+            if(!isOldEnough)
+                return false;
+
+            if(await _memberRepository.AnyAsync(m => m.Email == model.Email, ct))
+                return false;
+               
+            if(await _memberRepository.AnyAsync(m => m.Phone == model.Phone, ct))
+                return false;
+
+
+            var memberToCreate = _mapper.Map<Member>(model);
+
+            return await _memberRepository.AddAsync(memberToCreate, ct) > 0;
+        }
+
+        public async Task<EditMemberViewModel?> GetMemberToEdit(int id, CancellationToken ct = default)
+        {
+            var member = await _memberRepository.FirstOrDefualt(m => m.Id == id);
+            return member is null?null:_mapper.Map<EditMemberViewModel>(member);
+
+           
         }
     }
 }
