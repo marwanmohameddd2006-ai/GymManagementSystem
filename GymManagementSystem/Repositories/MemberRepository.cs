@@ -43,8 +43,9 @@ namespace GymManagementSystem.Repositories
         public async Task<int> AddAsync(Member member, CancellationToken ct = default)
         {
             _dbContext.Members.Add(member);
-            return await _dbContext.SaveChangesAsync(ct);
-           
+            return await SaveAllChanges(ct);
+
+
         }
 
         public async Task<Member?> FirstOrDefualt(Expression<Func<Member, bool>> predicate, bool trackChanges = false, CancellationToken ct = default)
@@ -56,5 +57,31 @@ namespace GymManagementSystem.Repositories
                 _dbContext.Members.AsNoTracking().FirstOrDefaultAsync(predicate, ct)
                 );
         }
+
+        public async Task<int> UpdateMemberAsync(CancellationToken ct = default)
+        {
+            return await SaveAllChanges(ct);
+        }
+
+        public async Task<int> DeleteAsync(Member member, CancellationToken ct = default)
+        {
+            _dbContext.Members.Remove(member); // State => Deleted
+            return await SaveAllChanges(ct);
+        }
+
+
+        private async Task<int> SaveAllChanges(CancellationToken ct)
+        {
+            try
+            {
+                return await _dbContext.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateConcurrencyException ex)
+            {
+                Console.WriteLine($"Concurrency exception occurred: {ex.Message}");
+                return 0; // Handle concurrency exception, return 0 to indicate failure
+            }
+        }
+
     }
 }

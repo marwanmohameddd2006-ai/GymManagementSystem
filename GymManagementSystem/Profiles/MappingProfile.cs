@@ -63,6 +63,13 @@ namespace GymManagementSystem.Profiles
                 .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street))
                 .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City));
 
+            CreateMap<EditMemberViewModel, Member>() //Mapping Update without losing the existing(Complex Properties) object and creating a new one.
+                .AfterMap((src, dest) =>
+                {
+                    dest.Address.BuildingNumber = src.BuildingNumber;
+                    dest.Address.Street = src.Street;
+                    dest.Address.City = src.City;
+                });
 
         }
     }

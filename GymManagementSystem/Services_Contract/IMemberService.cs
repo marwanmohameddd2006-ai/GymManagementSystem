@@ -10,5 +10,8 @@ namespace GymManagementSystem.Services_Contract
         Task<bool> CreateMemberAsync(MemberCreateViewModel model, CancellationToken ct = default);
 
         Task<EditMemberViewModel?>GetMemberToEdit(int id, CancellationToken ct = default);
+        Task<bool> UpdateMemberAsync(int id, EditMemberViewModel model, CancellationToken ct = default);
+
+        Task<bool> DeleteMemberAsync(int id,CancellationToken ct = default);
     }
 }

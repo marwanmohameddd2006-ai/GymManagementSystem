@@ -13,8 +13,9 @@ namespace GymManagementSystem.Services
         #region Dependency Injection
         private readonly IMemberRepository _memberRepository;
         private readonly IMapper _mapper;
-        public MemberService(IMemberRepository memberRepository, IMapper mapper) 
-        { _memberRepository = memberRepository; _mapper = mapper;}
+        private readonly IMembershipRepository _membershipRepository;
+        public MemberService(IMemberRepository memberRepository, IMapper mapper, IMembershipRepository membershipRepository)
+        { _memberRepository = memberRepository; _mapper = mapper; _membershipRepository = membershipRepository; }
 
         #endregion
 
@@ -89,8 +90,45 @@ namespace GymManagementSystem.Services
         {
             var member = await _memberRepository.FirstOrDefualt(m => m.Id == id);
             return member is null?null:_mapper.Map<EditMemberViewModel>(member);
+        }
+
+        public async Task<bool> UpdateMemberAsync(int id, EditMemberViewModel model, CancellationToken ct = default)
+        {
+            var memberToUpdate = await _memberRepository.FirstOrDefualt(m => m.Id == id, true, ct);
+
+            if(memberToUpdate is null)
+                return false;
+
+            if(await _memberRepository.AnyAsync(m => m.Email == model.Email && m.Id != id))
+                return false;   
+            
+            if(await _memberRepository.AnyAsync(m => m.Phone == model.Phone && m.Id != id))
+                return false;           
+
+            //copy the values from model(source) to memberToUpdate(destination)
+            _mapper.Map(model, memberToUpdate);
+
+            memberToUpdate.UpdatedAt = DateTime.UtcNow;
+
+            return await _memberRepository.UpdateMemberAsync(ct)>0;
 
            
+
+
+        }
+
+        public async Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default)
+        {
+            var memberToDelete = await _memberRepository.FirstOrDefualt(m => m.Id == id, true, ct);
+
+            if (memberToDelete is null)
+                return false;
+
+            if(await _membershipRepository.AnyAsync(ms => ms.MemberId == id && ms.EndDate > DateTime.UtcNow,ct))
+                return false;
+
+
+            return await _memberRepository.DeleteAsync(memberToDelete, ct) > 0;
         }
     }
 }
